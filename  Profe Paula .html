@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profe Paula — Macros, recetas y entrenamiento personalizado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1E1B19;
+    --ink-soft:#2B2622;
+    --stone:#E7E2D6;
+    --stone-soft:#F1EEE5;
+    --card:#FFFFFF;
+    --red:#A6291D;
+    --red-dim:#8A2118;
+    --gold:#A8823C;
+    --gold-soft:#C7A567;
+    --text-dark:#1B1917;
+    --text-mute:#6B6459;
+    --text-light:#F3EFE6;
+    --line: rgba(27,25,23,0.12);
+    --radius: 6px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:
+      radial-gradient(circle at 1px 1px, rgba(27,25,23,0.045) 1px, transparent 0) 0 0/22px 22px,
+      var(--stone-soft);
+    color:var(--text-dark);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,h4{font-family:'Fraunces', serif; font-weight:700; letter-spacing:-0.01em; color:var(--text-dark);}
+  .mono{font-family:'JetBrains Mono', monospace;}
+  a{color:inherit;}
+  .wrap{max-width:1100px; margin:0 auto; padding:0 24px;}
+  ::selection{background:var(--gold-soft); color:var(--ink);}
+  :focus-visible{outline:2px solid var(--red); outline-offset:3px;}
+  img,svg{display:block; max-width:100%;}
+
+  .reveal{opacity:0; transform:translateY(28px); transition:opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1);}
+  .reveal.visible{opacity:1; transform:translateY(0);}
+  .reveal-delay1{transition-delay:.08s;}
+  .reveal-delay2{transition-delay:.16s;}
+  .reveal-delay3{transition-delay:.24s;}
+
+  /* NAV */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(30,27,25,0.95); backdrop-filter:blur(8px);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  nav .wrap{display:flex; align-items:center; justify-content:space-between; padding:14px 24px;}
+  .logo{display:flex; align-items:center; gap:10px;}
+  .logo-text{font-family:'Fraunces',serif; font-weight:800; font-size:1.35rem; color:var(--text-light); letter-spacing:0.01em;}
+  .logo-badge{font-family:'JetBrains Mono',monospace; font-size:0.6rem; letter-spacing:0.08em; background:var(--red); color:#fff; padding:3px 7px; border-radius:10px; text-transform:uppercase; font-weight:700;}
+  .navlinks{display:flex; gap:26px; list-style:none;}
+  .navlinks a{color:var(--text-light); opacity:0.72; text-decoration:none; font-size:0.82rem; font-weight:500; letter-spacing:0.04em; text-transform:uppercase; transition:opacity .2s; position:relative;}
+  .navlinks a::after{content:""; position:absolute; left:0; bottom:-6px; width:0; height:1px; background:var(--gold-soft); transition:width .25s;}
+  .navlinks a:hover{opacity:1;}
+  .navlinks a:hover::after{width:100%;}
+  @media(max-width:820px){ .navlinks{display:none;} }
+
+  /* HERO */
+  .hero{
+    background:linear-gradient(180deg, var(--ink) 0%, var(--ink-soft) 100%);
+    color:var(--text-light);
+    padding:80px 0 96px;
+    position:relative;
+    overflow:hidden;
+  }
+  .blob{position:absolute; border-radius:50%; filter:blur(60px); opacity:0.35; pointer-events:none;}
+  .blob-1{width:420px; height:420px; background:var(--red); top:-140px; right:-100px; animation:float1 16s ease-in-out infinite;}
+  .blob-2{width:340px; height:340px; background:var(--gold); bottom:-160px; left:-80px; animation:float2 18s ease-in-out infinite;}
+  @keyframes float1{0%,100%{transform:translate(0,0);} 50%{transform:translate(-30px,40px);}}
+  @keyframes float2{0%,100%{transform:translate(0,0);} 50%{transform:translate(30px,-30px);}}
+
+  .hero-inner{position:relative; z-index:1;}
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:0.78rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--gold-soft); margin-bottom:14px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:""; width:22px; height:1px; background:var(--gold-soft); display:inline-block;}
+  .hero h1{
+    font-size:clamp(2.2rem, 5.2vw, 3.6rem); line-height:1.06; max-width:800px; color:var(--text-light);
+    font-weight:600;
+  }
+  .hero h1 em{font-style:italic; font-weight:400; color:var(--red);}
+  .hero p.lede{max-width:580px; margin-top:18px; color:rgba(243,239,230,0.72); font-size:1.06rem;}
+
+  .hero-cta{display:flex; gap:14px; margin-top:32px; flex-wrap:wrap;}
+  .btn{display:inline-block; padding:14px 26px; border-radius:var(--radius); font-weight:600; font-size:0.92rem; text-decoration:none; cursor:pointer; border:1px solid transparent; transition:transform .15s, background .2s;}
+  .btn:hover{transform:translateY(-2px);}
+  .btn-solid{background:var(--red); color:#fff;}
+  .btn-solid:hover{background:var(--red-dim);}
+  .btn-outline{border-color:rgba(243,239,230,0.35); color:var(--text-light);}
+  .btn-outline:hover{border-color:var(--gold-soft); background:rgba(243,239,230,0.06);}
+
+  .stat-row{display:flex; gap:36px; margin-top:56px; flex-wrap:wrap;}
+  .stat{border-left:2px solid var(--gold); padding-left:14px;}
+  .stat .num{font-family:'Fraunces',serif; font-weight:800; font-size:2.1rem; color:var(--text-light); line-height:1;}
+  .stat .label{font-size:0.76rem; color:rgba(243,239,230,0.6); text-transform:uppercase; letter-spacing:0.05em; margin-top:6px;}
+
+  /* SECTIONS GENERIC */
+  section.block{padding:96px 0; position:relative;}
+  section.block.alt{background:var(--stone);}
+  .section-head{max-width:660px; margin-bottom:44px;}
+  .section-head .eyebrow{color:var(--red); margin-bottom:10px;}
+  .section-head .eyebrow::before{background:var(--red);}
+  .section-head h2{font-size:clamp(1.8rem,3.6vw,2.5rem);}
+  .section-head p{color:var(--text-mute); margin-top:14px; font-size:1.02rem;}
+
+  /* MACROS SECTION */
+  .calc-card{
+    background:var(--card); color:var(--text-dark); border-radius:var(--radius);
+    box-shadow:0 30px 70px -30px rgba(30,27,25,0.35);
+    display:grid; grid-template-columns:1.1fr 1fr; overflow:hidden; border:1px solid var(--line);
+  }
+  @media(max-width:800px){ .calc-card{grid-template-columns:1fr;} }
+  .calc-form{padding:38px;}
+  .calc-form h3{font-size:1.1rem; margin-bottom:4px;}
+  .calc-form .hint{font-size:0.82rem; color:var(--text-mute); margin-bottom:20px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-mute); margin-bottom:6px;}
+  .field input, .field select{
+    width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:var(--radius);
+    font-family:'JetBrains Mono', monospace; font-size:0.95rem; background:var(--stone-soft); color:var(--text-dark);
+  }
+  .field input:focus, .field select:focus{border-color:var(--red); background:#fff;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .pillgroup{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;}
+  .pill{padding:9px 14px; border:1px solid var(--line); border-radius:20px; font-size:0.82rem; cursor:pointer; background:var(--stone-soft); transition:all .15s; user-select:none;}
+  .pill.active{background:var(--ink); color:var(--text-light); border-color:var(--ink);}
+  .pill:hover{border-color:var(--red);}
+  .btn-primary{margin-top:22px; width:100%; padding:14px; background:var(--red); color:#fff; border:none; border-radius:var(--radius); font-weight:600; font-size:0.95rem; letter-spacing:0.02em; cursor:pointer; transition:background .2s;}
+  .btn-primary:hover{background:var(--red-dim);}
+
+  .calc-result{padding:38px; background:var(--stone-soft); display:flex; flex-direction:column; border-left:1px solid var(--line);}
+  @media(max-width:800px){ .calc-result{border-left:none; border-top:1px solid var(--line);} }
+  .calc-result h3{font-size:1.1rem; margin-bottom:4px;}
+  .formula-chain{display:flex; align-items:center; gap:8px; font-family:'JetBrains Mono', monospace; font-size:0.72rem; color:var(--text-mute); margin:14px 0 22px; flex-wrap:wrap;}
+  .formula-chain b{color:var(--text-dark);}
+  .formula-chain .arrow{color:var(--gold);}
+  .big-number{font-family:'Fraunces', serif; font-weight:800; font-size:3rem; line-height:1; color:var(--ink);}
+  .big-number span{font-size:1.1rem; font-weight:500; color:var(--text-mute); font-family:'Inter',sans-serif;}
+  .macrobars{margin-top:24px; display:flex; flex-direction:column; gap:14px;}
+  .macrobar-row{display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:5px; font-weight:600;}
+  .macrobar-track{height:8px; background:var(--line); border-radius:4px; overflow:hidden;}
+  .macrobar-fill{height:100%; width:0%; transition:width 1s cubic-bezier(.2,.9,.25,1); border-radius:4px;}
+  .fill-protein{background:var(--red);}
+  .fill-carbs{background:var(--gold);}
+  .fill-fat{background:var(--ink);}
+  .result-placeholder{color:var(--text-mute); font-size:0.9rem; margin-top:auto; padding-top:40px;}
+
+  /* RECETAS MEJORADAS CON IMÁGENES */
+  .recipe-toolbar{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:26px;}
+  .goal-filter{display:flex; gap:10px; flex-wrap:wrap;}
+  .search-box{position:relative; min-width:220px; flex:1; max-width:320px;}
+  .search-box input{width:100%; padding:10px 14px 10px 34px; border:1px solid var(--line); border-radius:20px; background:var(--card); font-size:0.85rem;}
+  .search-box svg{position:absolute; left:11px; top:50%; transform:translateY(-50%); width:14px; height:14px; opacity:0.5;}
+  .recipe-count{font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--text-mute); margin-bottom:22px;}
+
+  .recipe-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:22px;}
+  .recipe-card{background:var(--card); border-radius:var(--radius); overflow:hidden; border:1px solid var(--line); display:flex; flex-direction:column; transition:transform .25s, box-shadow .25s;}
+  .recipe-card:hover{transform:translateY(-5px); box-shadow:0 22px 40px -15px rgba(30,27,25,0.15);}
+
+  .recipe-img-wrap{position:relative; height:160px; overflow:hidden; background:var(--stone);}
+  .recipe-img-wrap img{width:100%; height:100%; object-fit:cover; transition:transform .4s ease;}
+  .recipe-card:hover .recipe-img-wrap img{transform:scale(1.05);}
+
+  .recipe-overlay-badges{position:absolute; top:12px; left:12px; right:12px; display:flex; justify-content:space-between; align-items:center; pointer-events:none;}
+  .recipe-kcal{font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:#fff; background:rgba(30,27,25,0.8); backdrop-filter:blur(4px); padding:4px 8px; border-radius:12px; font-weight:700;}
+  .meal-badge{font-size:0.62rem; text-transform:uppercase; letter-spacing:0.04em; background:rgba(255,255,255,0.9); backdrop-filter:blur(4px); padding:4px 8px; border-radius:12px; color:var(--ink); font-weight:600;}
+
+  .recipe-content{padding:18px; display:flex; flex-direction:column; flex:1;}
+  .recipe-card h4{font-size:1.02rem; margin-bottom:12px; line-height:1.35;}
+
+  .recipe-macros{display:flex; gap:12px; font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--text-mute); margin-bottom:16px; background:var(--stone-soft); padding:8px 10px; border-radius:4px;}
+  .recipe-macros b{color:var(--text-dark);}
+
+  .recipe-tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:auto;}
+  .tag{font-size:0.62rem; text-transform:uppercase; letter-spacing:0.03em; background:var(--stone-soft); padding:4px 8px; border-radius:10px; color:var(--text-mute);}
+
+  .hidden{display:none !important;}
+  .no-results{padding:40px; text-align:center; color:var(--text-mute); font-size:0.9rem; grid-column:1/-1;}
+  .load-more-wrap{display:flex; justify-content:center; margin-top:36px;}
+  .btn-loadmore{padding:12px 28px; border:1px solid var(--ink); border-radius:20px; background:transparent; font-weight:600; font-size:0.85rem; cursor:pointer; transition:all .2s;}
+  .btn-loadmore:hover{background:var(--ink); color:var(--text-light);}
+
+  /* PAULA */
+  .paula-grid{display:grid; grid-template-columns:280px 1fr; gap:56px; align-items:start;}
+  @media(max-width:760px){ .paula-grid{grid-template-columns:1fr; gap:36px;} }
+  .avatar-wrap{position:relative; width:240px; height:240px;}
+  .avatar-ring{position:absolute; inset:0; border-radius:50%; border:2px solid var(--gold); animation:spin 40s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .avatar-circle{position:absolute; inset:14px; border-radius:50%; background:linear-gradient(160deg, var(--ink), var(--ink-soft)); display:flex; align-items:center; justify-content:center; overflow:hidden;}
+  .avatar-circle span{font-family:'Fraunces',serif; font-weight:800; font-size:5.2rem; color:var(--gold-soft);}
+  .avatar-ball{position:absolute; width:34px; height:34px; opacity:0.9;}
+  .avatar-ball.b1{top:-6px; right:6px;}
+  .avatar-ball.b2{bottom:2px; left:-10px; width:24px; height:24px; opacity:0.6;}
+
+  .paula-title{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:6px;}
+  .paula-title h2{font-size:clamp(1.9rem,3.6vw,2.6rem);}
+  .paula-nick{font-family:'JetBrains Mono',monospace; font-size:0.85rem; color:var(--red); font-weight:700;}
+  .paula-role{color:var(--text-mute); font-size:0.98rem; margin-bottom:22px;}
+  .paula-bio{font-size:1.02rem; color:var(--text-dark); max-width:640px; margin-bottom:28px;}
+  .paula-badges{display:flex; gap:12px; flex-wrap:wrap;}
+  .badge-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; min-width:150px;}
+  .badge-card .num{font-family:'Fraunces',serif; font-weight:800; font-size:1.7rem; color:var(--ink);}
+  .badge-card .lab{font-size:0.74rem; color:var(--text-mute); text-transform:uppercase; letter-spacing:0.04em; margin-top:4px;}
+
+  /* ENTRENAMIENTO */
+  .plans-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+  @media(max-width:860px){.plans-grid{grid-template-columns:1fr;}}
+  .plan-card{background:var(--card); border:1px solid var(--line); padding:32px 26px; border-radius:var(--radius); display:flex; flex-direction:column; position:relative;}
+  .plan-card.featured{border:2px solid var(--red);}
+  .plan-badge{position:absolute; top:-13px; left:26px; background:var(--red); color:#fff; font-size:0.65rem; padding:5px 10px; letter-spacing:0.05em; text-transform:uppercase; border-radius:12px; font-weight:700;}
+  .plan-card h3{font-size:1.15rem;}
+  .plan-price{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:0.95rem; color:var(--red); margin:14px 0 4px; letter-spacing:0.01em;}
+  .plan-note{font-size:0.78rem; color:var(--text-mute); margin-bottom:18px;}
+  .plan-list{list-style:none; display:flex; flex-direction:column; gap:10px; margin-bottom:24px; flex:1;}
+  .plan-list li{font-size:0.88rem; padding-left:18px; position:relative;}
+  .plan-list li::before{content:"—"; position:absolute; left:0; color:var(--gold);}
+  .plan-cta{padding:12px; text-align:center; border:1px solid var(--ink); background:transparent; border-radius:var(--radius); font-weight:600; font-size:0.88rem; cursor:pointer; text-decoration:none; display:block; transition:all .2s;}
+  .plan-cta:hover{background:var(--stone-soft);}
+  .plan-card.featured .plan-cta{background:var(--red); color:#fff; border-color:var(--red);}
+  .plan-card.featured .plan-cta:hover{background:var(--red-dim);}
+  .price-note{margin-top:28px; padding:18px 22px; background:var(--card); border:1px dashed var(--line); border-radius:var(--radius); font-size:0.88rem; color:var(--text-mute); max-width:640px;}
+  .price-note b{color:var(--text-dark);}
+
+  /* CONTACT */
+  .contact-block{background:var(--ink); color:var(--text-light); border-radius:var(--radius); padding:56px 40px; display:flex; justify-content:space-between; align-items:center; gap:40px; flex-wrap:wrap; position:relative; overflow:hidden;}
+  .contact-block h2{color:var(--text-light); font-size:clamp(1.5rem,3vw,2rem); max-width:460px;}
+  .contact-block p{color:rgba(243,239,230,0.7); margin-top:10px; max-width:420px; font-size:0.94rem;}
+  .contact-cta{background:var(--red); color:#fff; padding:15px 28px; border-radius:var(--radius); text-decoration:none; font-weight:600; font-size:0.95rem; white-space:nowrap; position:relative; z-index:1; transition:background .2s;}
+  .contact-cta:hover{background:var(--red-dim);}
+
+  footer{padding:44px 0; text-align:center; color:var(--text-mute); font-size:0.8rem;}
+  footer b{color:var(--text-dark);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">
+      <div class="logo-text">Paula</div>
+      <div class="logo-badge">Profe</div>
+    </div>
+    <ul class="navlinks">
+      <li><a href="#macros">Macros</a></li>
+      <li><a href="#recetas">Recetas</a></li>
+      <li><a href="#paula">Paula</a></li>
+      <li><a href="#entrenamiento">Entrenamiento</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="wrap hero-inner">
+    <div class="eyebrow">Entrenamiento con la profe Paula · 20 años de experiencia</div>
+    <h1>Tu cuerpo tiene una <em>fórmula</em>. Nosotras la encontramos.</h1>
+    <p class="lede">Calcula tus macros con una fórmula profesional, elige entre más de cien recetas hechas para tu objetivo, y cuando quieras dar el siguiente paso, entrena con acompañamiento personalizado.</p>
+    <div class="hero-cta">
+      <a href="#macros" class="btn btn-solid">Calcular mis macros</a>
+      <a href="#paula" class="btn btn-outline">Conocer a la profe Paula</a>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="num" data-count="20">0</div><div class="label">Años de experiencia</div></div>
+      <div class="stat"><div class="num" data-count="112">0</div><div class="label">Recetas filtrables</div></div>
+      <div class="stat"><div class="num" data-count="4">0</div><div class="label">Objetivos cubiertos</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- MACROS -->
+<section class="block" id="macros">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Calculadora · Fórmula de Mifflin-St Jeor</div>
+      <h2>Primero, entendamos qué necesita tu cuerpo</h2>
+      <p>Ingresa tus datos y tu objetivo. Calculamos tu gasto calórico y el reparto exacto de proteína, carbohidratos y grasa — gratis, sin registros.</p>
+    </div>
+
+    <div class="calc-card reveal">
+      <div class="calc-form">
+        <h3>Tus datos</h3>
+        <p class="hint">Todo se calcula en tu navegador. No guardamos nada.</p>
+        <div class="row2">
+          <div class="field"><label for="peso">Peso (kg)</label><input type="number" id="peso" placeholder="70" min="30" max="250"></div>
+          <div class="field"><label for="altura">Altura (cm)</label><input type="number" id="altura" placeholder="170" min="120" max="230"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="edad">Edad</label><input type="number" id="edad" placeholder="28" min="14" max="90"></div>
+          <div class="field"><label for="sexo">Sexo biológico</label>
+            <select id="sexo"><option value="hombre">Hombre</option><option value="mujer">Mujer</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Nivel de actividad</label>
+          <div class="pillgroup" id="grupo-actividad">
+            <div class="pill" data-value="sedentario">Sedentario</div>
+            <div class="pill" data-value="ligero">Ligero (1-3 días)</div>
+            <div class="pill active" data-value="moderado">Moderado (3-5 días)</div>
+            <div class="pill" data-value="activo">Activo (6-7 días)</div>
+            <div class="pill" data-value="muyactivo">Muy activo / físico</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Tu objetivo</label>
+          <div class="pillgroup" id="grupo-objetivo">
+            <div class="pill active" data-value="bajar">Bajar de peso</div>
+            <div class="pill" data-value="subir">Subir masa muscular</div>
+            <div class="pill" data-value="recomp">Subir músculo y bajar grasa</div>
+            <div class="pill" data-value="tonificar">Tonificar / mantener</div>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="calcular()">Calcular mis macros</button>
+      </div>
+
+      <div class="calc-result" id="panel-resultado">
+        <h3>Tu resultado</h3>
+        <div class="result-placeholder" id="placeholder-msg">Completa tus datos y presiona «Calcular mis macros» para ver tu objetivo calórico y tu reparto de macronutrientes.</div>
+        <div id="resultado-contenido" class="hidden">
+          <div class="formula-chain">
+            <span>TMB <b id="v-tmb" class="mono">–</b></span><span class="arrow">→</span>
+            <span>GET <b id="v-get" class="mono">–</b></span><span class="arrow">→</span><span>Objetivo</span>
+          </div>
+          <div class="big-number"><span id="v-cal">0</span> <span>kcal / día</span></div>
+          <div class="macrobars">
+            <div><div class="macrobar-row"><span>Proteína</span><span class="mono" id="v-prot">0 g</span></div><div class="macrobar-track"><div class="macrobar-fill fill-protein" id="bar-prot"></div></div></div>
+            <div><div class="macrobar-row"><span>Carbohidratos</span><span class="mono" id="v-carb">0 g</span></div><div class="macrobar-track"><div class="macrobar-fill fill-carbs" id="bar-carb"></div></div></div>
+            <div><div class="macrobar-row"><span>Grasas</span><span class="mono" id="v-fat">0 g</span></div><div class="macrobar-track"><div class="macrobar-fill fill-fat" id="bar-fat"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECETAS -->
+<section class="block alt" id="recetas">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Recetario · +100 opciones</div>
+      <h2>Comidas que encajan con tu resultado</h2>
+      <p>Filtra por objetivo o busca por ingrediente. Cada receta trae kcal y macros aproximados para que armes tu día sin adivinar.</p>
+    </div>
+
+    <div class="recipe-toolbar reveal">
+      <div class="goal-filter" id="filtro-recetas">
+        <div class="pill active" data-tag="todas">Todas</div>
+        <div class="pill" data-tag="bajar">Bajar de peso</div>
+        <div class="pill" data-tag="subir">Subir masa</div>
+        <div class="pill" data-tag="recomp">Recomposición</div>
+        <div class="pill" data-tag="tonificar">Tonificar</div>
+      </div>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="buscar-receta" placeholder="Buscar por ingrediente…">
+      </div>
+    </div>
+
+    <div class="recipe-count" id="contador-recetas"></div>
+    <div class="recipe-grid" id="grid-recetas"></div>
+    <div class="load-more-wrap hidden" id="wrap-cargar-mas">
+      <button class="btn-loadmore" id="btn-cargar-mas">Ver más recetas</button>
+    </div>
+  </div>
+</section>
+
+<!-- PAULA -->
+<section class="block" id="paula">
+  <div class="wrap">
+    <div class="paula-grid">
+      <div class="reveal">
+        <div class="avatar-wrap">
+          <div class="avatar-ring"></div>
+          <div class="avatar-circle"><span>P</span></div>
+          <svg class="avatar-ball b1" viewBox="0 0 24 24" fill="none" stroke="#A8823C" stroke-width="1.4"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2v20M4.5 4.5c3 3 3 12 15 15M19.5 4.5c-3 3-3 12-15 15" stroke-linecap="round"/></svg>
+          <svg class="avatar-ball b2" viewBox="0 0 24 24" fill="none" stroke="#A6291D" stroke-width="1.6" opacity="0.7"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2v20" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+
+      <div class="reveal reveal-delay1">
+        <div class="eyebrow">Quién te acompaña</div>
+        <div class="paula-title"><h2>Paula</h2><span class="paula-nick">"la profe Paula"</span></div>
+        <p class="paula-role">Profesional en Deporte y Actividad Física · Entrenadora personal · Entrenadora de baloncesto</p>
+        <p class="paula-bio">Con 20 años de experiencia en el mundo del deporte, Paula ha acompañado a personas de todas las edades y niveles a entender su cuerpo, moverse mejor y sostener resultados en el tiempo. Su formación como profesional en deporte y actividad física, sumada a su trayectoria como entrenadora de baloncesto, le da una mirada que combina rendimiento, técnica y constancia — no solo estética. Cada plan que arma parte de una evaluación real de la persona que tiene enfrente, no de una plantilla genérica.</p>
+        <div class="paula-badges">
+          <div class="badge-card"><div class="num">20</div><div class="lab">Años de experiencia</div></div>
+          <div class="badge-card"><div class="num">1:1</div><div class="lab">Acompañamiento personalizado</div></div>
+          <div class="badge-card"><div class="num">🏀</div><div class="lab">Entrenadora de baloncesto</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENTRENAMIENTO -->
+<section class="block alt" id="entrenamiento">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Entrenamiento personalizado</div>
+      <h2>Cuando quieras ir más allá de la calculadora</h2>
+      <p>La calculadora te da el punto de partida. El acompañamiento con la profe Paula ajusta el plan cada semana según tu progreso real.</p>
+    </div>
+
+    <div class="plans-grid reveal">
+      <div class="plan-card">
+        <h3>Guía Base</h3>
+        <div class="plan-price">A definir tras evaluación</div>
+        <div class="plan-note">Plan de entrenamiento fijo + tus macros calculados</div>
+        <ul class="plan-list">
+          <li>Rutina de entrenamiento mensual</li>
+          <li>Plan de macros personalizado</li>
+          <li>Revisión de progreso quincenal</li>
+          <li>Soporte por mensajes</li>
+        </ul>
+        <a href="#contacto" class="plan-cta">Agendar evaluación</a>
+      </div>
+
+      <div class="plan-card featured">
+        <div class="plan-badge">Más elegido</div>
+        <h3>Transformación</h3>
+        <div class="plan-price">A definir tras evaluación</div>
+        <div class="plan-note">Ajustes semanales según tu progreso</div>
+        <ul class="plan-list">
+          <li>Rutina ajustada cada semana</li>
+          <li>Macros recalculados según avance</li>
+          <li>Videollamada mensual de seguimiento</li>
+          <li>Ajuste de recetas a tus preferencias</li>
+          <li>Soporte prioritario</li>
+        </ul>
+        <a href="#contacto" class="plan-cta">Agendar evaluación</a>
+      </div>
+
+      <div class="plan-card">
+        <h3>Élite 1:1</h3>
+        <div class="plan-price">A definir tras evaluación</div>
+        <div class="plan-note">Acompañamiento cercano y continuo</div>
+        <ul class="plan-list">
+          <li>Todo lo de Transformación</li>
+          <li>Contacto directo diario</li>
+          <li>Check-in semanal con fotos y medidas</li>
+          <li>Plan de suplementación orientativo</li>
+        </ul>
+        <a href="#contacto" class="plan-cta">Agendar evaluación</a>
+      </div>
+    </div>
+
+    <div class="price-note reveal">
+      <b>Sobre el precio:</b> cada plan se cotiza después de una entrevista y evaluación inicial con la profe Paula, para ajustar el acompañamiento a tu objetivo, tu punto de partida y tu disponibilidad real — no a una tarifa genérica.
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section class="block" id="contacto">
+  <div class="wrap">
+    <div class="contact-block reveal">
+      <div>
+        <h2>¿Lista para agendar tu evaluación?</h2>
+        <p>Escríbele a la profe Paula con tu resultado de la calculadora y tu objetivo. Te responde con los siguientes pasos para tu entrevista inicial.</p>
+      </div>
+      <a class="contact-cta" href="mailto:profepaula@correo.com?subject=Quiero%20agendar%20mi%20evaluaci%C3%B3n">Escríbele ahora</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><b>Profe Paula</b> — macros, recetas y entrenamiento personalizado. Los resultados son una estimación orientativa, no reemplazan la consulta con un profesional de la salud.</div>
+</footer>
+
+<script>
+  /* ---------- Reveal on scroll ---------- */
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, {threshold:0.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* ---------- Stat counters ---------- */
+  const statIo = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        const el = e.target, to = parseInt(el.dataset.count,10), start = performance.now(), dur=1200;
+        function step(t){
+          const p = Math.min(1,(t-start)/dur);
+          el.textContent = Math.round(to*(1-Math.pow(1-p,3)));
+          if(p<1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+        statIo.unobserve(el);
+      }
+    });
+  }, {threshold:0.4});
+  document.querySelectorAll('.stat .num').forEach(el=>statIo.observe(el));
+
+  /* ---------- Pill groups (single select) ---------- */
+  function setupPillGroup(id){
+    document.querySelectorAll('#'+id+' .pill').forEach(p=>{
+      p.addEventListener('click', ()=>{
+        document.querySelectorAll('#'+id+' .pill').forEach(x=>x.classList.remove('active'));
+        p.classList.add('active');
+      });
+    });
+  }
+  setupPillGroup('grupo-actividad');
+  setupPillGroup('grupo-objetivo');
+  function getActive(id){ return document.querySelector('#'+id+' .pill.active').dataset.value; }
+
+  function animateNumber(el, to){
+    let from = 0; const dur = 700, start = performance.now();
+    function step(t){
+      const p = Math.min(1,(t-start)/dur);
+      el.textContent = Math.round(from + (to-from)*(1-Math.pow(1-p,3)));
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function calcular(){
+    const peso = parseFloat(document.getElementById('peso').value);
+    const altura = parseFloat(document.getElementById('altura').value);
+    const edad = parseFloat(document.getElementById('edad').value);
+    const sexo = document.getElementById('sexo').value;
+    const actividad = getActive('grupo-actividad');
+    const objetivo = getActive('grupo-objetivo');
+
+    if(!peso || !altura || !edad){
+      document.getElementById('placeholder-msg').textContent = 'Falta completar peso, altura o edad. Revisa los campos.';
+      document.getElementById('placeholder-msg').classList.remove('hidden');
+      document.getElementById('resultado-contenido').classList.add('hidden');
+      return;
+    }
+
+    let bmr = sexo === 'hombre' ? 10*peso + 6.25*altura - 5*edad + 5 : 10*peso + 6.25*altura - 5*edad - 161;
+    const factores = {sedentario:1.2, ligero:1.375, moderado:1.55, activo:1.725, muyactivo:1.9};
+    const get = bmr * factores[actividad];
+
+    let calorias, proteinaPorKg;
+    switch(objetivo){
+      case 'bajar': calorias = get*0.80; proteinaPorKg = 2.2; break;
+      case 'subir': calorias = get*1.10; proteinaPorKg = 2.0; break;
+      case 'recomp': calorias = get*1.00; proteinaPorKg = 2.4; break;
+      default: calorias = get*1.00; proteinaPorKg = 1.8; break;
+    }
+
+    const proteinaG = proteinaPorKg * peso;
+    const proteinaCal = proteinaG * 4;
+    const grasaCal = calorias * 0.25;
+    const grasaG = grasaCal / 9;
+    const carbosCal = Math.max(calorias - proteinaCal - grasaCal, 0);
+    const carbosG = carbosCal / 4;
+
+    document.getElementById('placeholder-msg').classList.add('hidden');
+    document.getElementById('resultado-contenido').classList.remove('hidden');
+    document.getElementById('v-tmb').textContent = Math.round(bmr) + ' kcal';
+    document.getElementById('v-get').textContent = Math.round(get) + ' kcal';
+    animateNumber(document.getElementById('v-cal'), Math.round(calorias));
+    document.getElementById('v-prot').textContent = Math.round(proteinaG) + ' g';
+    document.getElementById('v-carb').textContent = Math.round(carbosG) + ' g';
+    document.getElementById('v-fat').textContent = Math.round(grasaG) + ' g';
+
+    requestAnimationFrame(()=>{
+      document.getElementById('bar-prot').style.width = (proteinaCal/calorias*100) + '%';
+      document.getElementById('bar-carb').style.width = (carbosCal/calorias*100) + '%';
+      document.getElementById('bar-fat').style.width = (grasaCal/calorias*100) + '%';
+    });
+
+    document.querySelectorAll('#filtro-recetas .pill').forEach(p=>p.classList.remove('active'));
+    const match = document.querySelector('#filtro-recetas .pill[data-tag="'+objetivo+'"]');
+    if(match){ match.classList.add('active'); recetasEstadoFiltro.tag = objetivo; aplicarFiltros(); }
+    document.getElementById('recetas').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  /* ---------- Generación de +100 recetas con imágenes dinámicas ---------- */
+  const proteinData = [
+    {name:'Pechuga de pollo', p:38, fat:6, tags:['bajar','recomp','tonificar'], img:'https://images.unsplash.com/photo-1604908176997-125f2596f37d?auto=format&fit=crop&w=600&q=80'},
+    {name:'Atún al natural', p:34, fat:4, tags:['bajar','recomp'], img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80'},
+    {name:'Salmón', p:32, fat:18, tags:['subir','recomp'], img:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=600&q=80'},
+    {name:'Claras de huevo', p:30, fat:2, tags:['bajar'], img:'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=600&q=80'},
+    {name:'Huevo entero', p:26, fat:14, tags:['subir','tonificar'], img:'https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=600&q=80'},
+    {name:'Pavo molido', p:34, fat:8, tags:['bajar','tonificar'], img:'https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=600&q=80'},
+    {name:'Lomo de res magro', p:36, fat:12, tags:['subir','recomp'], img:'https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=600&q=80'},
+    {name:'Tofu firme', p:22, fat:9, tags:['bajar','tonificar'], img:'https://images.unsplash.com/photo-1546069901-d95924a26629?auto=format&fit=crop&w=600&q=80'},
+    {name:'Garbanzos', p:18, fat:6, tags:['bajar','recomp'], img:'https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?auto=format&fit=crop&w=600&q=80'},
+    {name:'Lentejas', p:20, fat:2, tags:['bajar','tonificar'], img:'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80'},
+    {name:'Camarones', p:30, fat:3, tags:['bajar','recomp'], img:'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=600&q=80'},
+    {name:'Lomo de cerdo magro', p:32, fat:10, tags:['subir'], img:'https://images.unsplash.com/photo-1432139555190-58524dae6a55?auto=format&fit=crop&w=600&q=80'},
+    {name:'Queso cottage', p:24, fat:5, tags:['bajar','tonificar'], img:'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80'},
+    {name:'Yogur griego natural', p:20, fat:6, tags:['subir','tonificar'], img:'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80'},
+    {name:'Merluza', p:30, fat:3, tags:['bajar','recomp'], img:'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80'},
+    {name:'Frijoles negros', p:18, fat:2, tags:['subir','tonificar'], img:'https://images.unsplash.com/photo-1543339308-43e59d6b73a6?auto=format&fit=crop&w=600&q=80'},
+  ];
+  const carbData = [
+    {name:'arroz integral', c:38},
+    {name:'quinoa', c:34},
+    {name:'avena', c:30},
+    {name:'papa cocida', c:32},
+    {name:'boniato asado', c:30},
+    {name:'pasta integral', c:44},
+    {name:'tortilla integral', c:26},
+  ];
+  const veggies = ['brócoli','espárragos','pimientos','calabacín','espinaca','tomate cherry','zanahoria','champiñones'];
+  const preps = ['al horno','a la plancha','salteado','al vapor','en wok','asado'];
+  const mealtypes = ['Desayuno','Almuerzo','Cena','Snack'];
+  const etiquetas = {bajar:'Bajar de peso', subir:'Subir masa', recomp:'Recomposición', tonificar:'Tonificar'};
+
+  const recetas = [];
+  proteinData.forEach((prot, i)=>{
+    carbData.forEach((carb, j)=>{
+      const veg = veggies[(i+j)%veggies.length];
+      const prep = preps[(i+j)%preps.length];
+      const meal = mealtypes[(i+j)%mealtypes.length];
+      const p = prot.p + (j%2===0?0:2);
+      const c = carb.c + (i%3);
+      const f = prot.fat + Math.floor(j/3);
+      const kcal = Math.round(p*4 + c*4 + f*9);
+      recetas.push({
+        t: `${prot.name} ${prep} con ${carb.name} y ${veg}`,
+        kcal, p, c, g:f, meal,
+        tags: prot.tags,
+        img: prot.img
+      });
+    });
+  });
+
+  const recetasEstadoFiltro = {tag:'todas', texto:'', visibles:24};
+
+  function renderRecetas(){
+    let lista = recetas;
+    if(recetasEstadoFiltro.tag !== 'todas'){
+      lista = lista.filter(r=>r.tags.includes(recetasEstadoFiltro.tag));
+    }
+    if(recetasEstadoFiltro.texto.trim()!==''){
+      const q = recetasEstadoFiltro.texto.toLowerCase();
+      lista = lista.filter(r=>r.t.toLowerCase().includes(q));
+    }
+
+    document.getElementById('contador-recetas').textContent = lista.length + ' recetas encontradas (de ' + recetas.length + ' en total)';
+
+    const visibles = lista.slice(0, recetasEstadoFiltro.visibles);
+    const grid = document.getElementById('grid-recetas');
+
+    if(lista.length === 0){
+      grid.innerHTML = '<div class="no-results">No encontramos recetas con ese filtro o búsqueda. Prueba con otra palabra.</div>';
+      document.getElementById('wrap-cargar-mas').classList.add('hidden');
+      return;
+    }
+
+    grid.innerHTML = visibles.map(r=>`
+      <div class="recipe-card">
+        <div class="recipe-img-wrap">
+          <img src="${r.img}" alt="${r.t}" loading="lazy">
+          <div class="recipe-overlay-badges">
+            <div class="recipe-kcal">${r.kcal} kcal</div>
+            <div class="meal-badge">${r.meal}</div>
+          </div>
+        </div>
+        <div class="recipe-content">
+          <h4>${r.t}</h4>
+          <div class="recipe-macros">
+            <span>P: <b>${r.p}g</b></span>
+            <span>C: <b>${r.c}g</b></span>
+            <span>G: <b>${r.g}g</b></span>
+          </div>
+          <div class="recipe-tags">
+            ${r.tags.map(tg=>`<span class="tag">${etiquetas[tg]}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('wrap-cargar-mas').classList.toggle('hidden', visibles.length >= lista.length);
+  }
+  function aplicarFiltros(){ recetasEstadoFiltro.visibles = 24; renderRecetas(); }
+
+  document.querySelectorAll('#filtro-recetas .pill').forEach(p=>{
+    p.addEventListener('click', ()=>{
+      document.querySelectorAll('#filtro-recetas .pill').forEach(x=>x.classList.remove('active'));
+      p.classList.add('active');
+      recetasEstadoFiltro.tag = p.dataset.tag;
+      aplicarFiltros();
+    });
+  });
+  document.getElementById('buscar-receta').addEventListener('input', (e)=>{
+    recetasEstadoFiltro.texto = e.target.value;
+    aplicarFiltros();
+  });
+  document.getElementById('btn-cargar-mas').addEventListener('click', ()=>{
+    recetasEstadoFiltro.visibles += 24;
+    renderRecetas();
+  });
+
+  renderRecetas();
+</script>
+</body>
+</html>
